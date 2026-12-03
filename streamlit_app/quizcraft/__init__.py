@@ -1,0 +1,1 @@
+"""QuizCraft Streamlit package."""

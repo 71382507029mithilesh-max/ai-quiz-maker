@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BM QuizCraft — AI Quiz Maker</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.54" />
+              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.54" />
+            </svg>
+          </div>
+          <div>
+            <span class="brand-name">BM QuizCraft</span>
+            <span class="brand-tag">AI Quiz Maker</span>
+          </div>
+        </div>
+
+        <nav class="workflow-steps" aria-label="Portal and quiz workflow" id="workflow-nav"></nav>
+
+        <div class="header-actions" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-accent" id="portal-role-badge" hidden></span>
+          <button type="button" class="btn btn-ghost btn-sm provider-pill" id="open-settings-btn" aria-haspopup="dialog">
+            <span class="status-dot" id="provider-dot" aria-hidden="true"></span>
+            <span id="provider-label">Mock Generator</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="logout-btn" hidden>Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-workspace" tabindex="-1">
+      <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <div id="app-view"></div>
+    </main>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="settings-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title">AI Generator Settings</h2>
+          <p class="modal-subtitle">Use the built-in Smart Mock Generator or connect your own AI API key.</p>
+        </div>
+        <button type="button" class="icon-btn" id="close-settings-btn" aria-label="Close settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="settings-form" class="modal-body" novalidate>
+        <div class="field-group">
+          <label class="field-label" for="ai-provider-select">Generation Mode</label>
+          <select id="ai-provider-select" class="input-control">
+            <option value="mock">Built-in Smart Mock Generator (No API key needed)</option>
+            <option value="gemini">Google Gemini API (Live AI)</option>
+            <option value="openai">OpenAI-Compatible API (OpenAI / Groq / Ollama)</option>
+          </select>
+        </div>
+
+        <div id="ai-credentials-panel" class="credentials-panel" hidden>
+          <div class="info-callout">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            <p>Your API key stays in your browser's local storage and is sent only to the endpoint you choose. If a request fails, you can fall back to the Mock Generator anytime.</p>
+          </div>
+
+          <div class="field-group" id="endpoint-field-group" hidden>
+            <label class="field-label" for="ai-endpoint-input">API Endpoint URL</label>
+            <input type="url" id="ai-endpoint-input" class="input-control" placeholder="https://api.openai.com/v1/chat/completions" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ai-model-input">Model Name</label>
+            <input type="text" id="ai-model-input" class="input-control" placeholder="gemini-2.5-flash" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="ai-apikey-input">API Key</label>
+            <input type="password" id="ai-apikey-input" class="input-control" placeholder="Paste your API key" autocomplete="off" />
+            <p class="field-hint" id="settings-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="reset-settings-btn">Reset to Mock</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Structured application modules (works over both file:// and http://) -->
+  <script defer src="src/utils/validation.js"></script>
+  <script defer src="src/utils/documentParser.js"></script>
+  <script defer src="src/state/store.js"></script>
+  <script defer src="src/ai/mockGenerator.js"></script>
+  <script defer src="src/ai/liveProvider.js"></script>
+  <script defer src="src/ai/generator.js"></script>
+  <script defer src="src/components/CreateView.js"></script>
+  <script defer src="src/components/ReviewView.js"></script>
+  <script defer src="src/components/QuizView.js"></script>
+  <script defer src="src/components/ResultsView.js"></script>
+  <script defer src="src/components/PortalViews.js"></script>
+  <script defer src="src/app.js"></script>
+</body>
+</html>
